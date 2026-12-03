@@ -1,0 +1,39 @@
+### Test 3 - Knowledge Base (RAG)
+$ agentcore invoke '{"prompt": "What are the benefits of the Platinum loyalty tier?", "customer_id": "CUST-123", "session_id": "t3"}'
+
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+╭────────────────────────────────────────────────────── customer_support_agent ──────────────────────────────────────────────────────╮
+│ Session: 5e104fe4-c4cd-416e-84b9-a29b47baae75                                                                                      │
+│ Request ID: b8b52fb0-e0a2-4733-83c5-a13035dda819                                                                                   │
+│ ARN: arn:aws:bedrock-agentcore:us-east-1:020892401505:runtime/customer_support_agent-5KuMeND8ud                                    │
+│ Logs: aws logs tail /aws/bedrock-agentcore/runtimes/customer_support_agent-5KuMeND8ud-DEFAULT --log-stream-name-prefix             │
+│ "2026/12/03/[runtime-logs" --follow                                                                                                │
+│       aws logs tail /aws/bedrock-agentcore/runtimes/customer_support_agent-5KuMeND8ud-DEFAULT --log-stream-name-prefix             │
+│ "2026/12/03/[runtime-logs" --since 1h                                                                                              │
+│ GenAI Dashboard: https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#gen-ai-observability/agent-core                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+Response:
+Here are the benefits of the Platinum loyalty tier:
+
+- **Free same-day shipping** - Get your orders delivered the same day
+- **15% discount** - Automatic 15% off on purchases
+- **Priority customer support** - Get help faster with dedicated support
+
+The Platinum tier is achieved when you have 5000 or more loyalty points. You can earn points at different rates depending on what you 
+purchase:
+- Standard items: 1 point per $1 spent
+- Amazon devices: 2 points per $1 spent  
+- Amazon Fresh: 5 points per $1 spent
+
+You can redeem points at a rate of 100 points = $1 discount, with a minimum redemption of 500 points. Points are valid for 2 years 
+from the date earned.

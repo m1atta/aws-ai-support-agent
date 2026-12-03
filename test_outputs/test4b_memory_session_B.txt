@@ -1,0 +1,36 @@
+### Test 4 - Long-Term Memory, Session B
+$ agentcore invoke '{"prompt": "Do you remember my name and communication preference?", "customer_id": "CUST-123", "session_id": "s-B"}'
+
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+╭────────────────────────────────────────────────────── customer_support_agent ──────────────────────────────────────────────────────╮
+│ Session: 5e104fe4-c4cd-416e-84b9-a29b47baae75                                                                                      │
+│ Request ID: d51e604d-35bd-4e39-a8eb-6bb95487d29f                                                                                   │
+│ ARN: arn:aws:bedrock-agentcore:us-east-1:020892401505:runtime/customer_support_agent-5KuMeND8ud                                    │
+│ Logs: aws logs tail /aws/bedrock-agentcore/runtimes/customer_support_agent-5KuMeND8ud-DEFAULT --log-stream-name-prefix             │
+│ "2026/12/03/[runtime-logs" --follow                                                                                                │
+│       aws logs tail /aws/bedrock-agentcore/runtimes/customer_support_agent-5KuMeND8ud-DEFAULT --log-stream-name-prefix             │
+│ "2026/12/03/[runtime-logs" --since 1h                                                                                              │
+│ GenAI Dashboard: https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#gen-ai-observability/agent-core                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+Response:
+I don't have access to personal details like your name based on the information you've provided, but I'm here to help with your order 
+and return inquiries!
+
+From the context you've shared, I can see:
+- Order ORD-001: Estimated delivery Dec 5, 2026, shipped via UPS (tracking TRK987654321), total $89.99 for customer CUST-123
+- Order ORD-002: You initiated a return and refund for a Kindle Paperwhite on Dec 3, 2026
+
+How can I assist you with these orders today? Would you like to:
+- Check the status of your ORD-002 refund?
+- Get more details about your ORD-001 shipment?
+- Or something else related to your orders?

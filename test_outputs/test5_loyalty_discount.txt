@@ -1,0 +1,33 @@
+### Test 5 - Loyalty Discount Calculation
+$ agentcore invoke '{"prompt": "I am a Gold member with 4250 points. Calculate my discount on a $150 standard order.", "customer_id": "CUST-123", "session_id": "t5"}'
+
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+╭────────────────────────────────────────────────────── customer_support_agent ──────────────────────────────────────────────────────╮
+│ Session: 5e104fe4-c4cd-416e-84b9-a29b47baae75                                                                                      │
+│ Request ID: c54770e0-5ca1-46b9-a430-74231a3d35c7                                                                                   │
+│ ARN: arn:aws:bedrock-agentcore:us-east-1:020892401505:runtime/customer_support_agent-5KuMeND8ud                                    │
+│ Logs: aws logs tail /aws/bedrock-agentcore/runtimes/customer_support_agent-5KuMeND8ud-DEFAULT --log-stream-name-prefix             │
+│ "2026/12/03/[runtime-logs" --follow                                                                                                │
+│       aws logs tail /aws/bedrock-agentcore/runtimes/customer_support_agent-5KuMeND8ud-DEFAULT --log-stream-name-prefix             │
+│ "2026/12/03/[runtime-logs" --since 1h                                                                                              │
+│ GenAI Dashboard: https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#gen-ai-observability/agent-core                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+Response:
+As a Gold member, your $150 order received these benefits:
+
+- **Points redeemed:** 4,000 points ($40 value)
+- **Gold tier discount:** 10% ($15 value)
+- **Final total:** $99.00
+- **Total savings:** $51.00
+
+Your remaining points balance is now **250 points**.

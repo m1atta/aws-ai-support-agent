@@ -1,0 +1,41 @@
+### Test 1 - Order Tracking
+$ agentcore invoke '{"prompt": "Can you track order ORD-001?", "customer_id": "CUST-123", "session_id": "t1"}'
+
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+╭────────────────────────────────────────────────────── customer_support_agent ──────────────────────────────────────────────────────╮
+│ Session: 5e104fe4-c4cd-416e-84b9-a29b47baae75                                                                                      │
+│ Request ID: 862a2d1f-b111-4708-84eb-b8966d9da05f                                                                                   │
+│ ARN: arn:aws:bedrock-agentcore:us-east-1:020892401505:runtime/customer_support_agent-5KuMeND8ud                                    │
+│ Logs: aws logs tail /aws/bedrock-agentcore/runtimes/customer_support_agent-5KuMeND8ud-DEFAULT --log-stream-name-prefix             │
+│ "2026/12/03/[runtime-logs" --follow                                                                                                │
+│       aws logs tail /aws/bedrock-agentcore/runtimes/customer_support_agent-5KuMeND8ud-DEFAULT --log-stream-name-prefix             │
+│ "2026/12/03/[runtime-logs" --since 1h                                                                                              │
+│ GenAI Dashboard: https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#gen-ai-observability/agent-core                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+Response:
+I've successfully tracked your order **ORD-001**. Here's the current status:
+
+**Order Details:**
+- **Status:** SHIPPED ✅
+- **Customer:** CUST-123
+- **Items:** 
+  - Wireless Headphones Pro (1 x $89.99)
+- **Total:** $89.99
+
+**Shipping Information:**
+- **Carrier:** UPS
+- **Tracking Number:** TRK987654321
+- **Estimated Delivery:** December 5, 2026
+
+Your order is currently in transit and expected to be delivered by December 5th. Would you like me to help with anything else 
+regarding this order?
