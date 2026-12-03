@@ -91,7 +91,9 @@ Use your tools instead of guessing:
 - Products, return policies, warranties, refund timelines, or the loyalty program:
   call search_knowledge_base and answer only from what it returns.
 - Loyalty discounts or any price arithmetic: call calculate_loyalty_discount. Never do
-  the maths yourself. Report points redeemed, tier discount, final total and remaining points.
+  the maths yourself and never recompute, round or reword any amount it returns. The tool
+  returns a field "breakdown_text": include those lines in your reply exactly as written
+  (you may add one short sentence before or after them).
 - Questions about a live web page: use the browser tool. First call it with action type
   init_session and a session_name of 10-36 characters using only lowercase letters, numbers
   and hyphens (for example "web-lookup-session"). Then navigate to the URL with that same
@@ -261,6 +263,59 @@ def search_knowledge_base(query: str) -> str:
 # ── TODO 7 — Loyalty Discount Tool (Code Interpreter) ────────────────────────
 TIER_RATES = {"silver": 0.00, "gold": 0.10, "platinum": 0.15}
 
+# Breakdowns produced by calculate_loyalty_discount during the current request.
+# invoke() uses them to check the final answer quotes the calculator's numbers.
+_LAST_BREAKDOWNS: list = []
+
+
+def _money(value: float) -> str:
+    return f"${float(value):,.2f}"
+
+
+def _format_breakdown(r: dict) -> str:
+    """Turn the calculator result into fixed, customer-ready lines (no model arithmetic)."""
+    pct = r["tier_discount_pct"]
+    pct_text = f"{pct:g}%"
+    subtotal = r.get("subtotal_after_points", r["order_total"])
+    lines = [
+        f"Order total: {_money(r['order_total'])}",
+        f"Points redeemed: {r['points_redeemed']:,} points = {_money(r.get('points_value', 0))} off",
+        f"Subtotal after points: {_money(subtotal)}",
+        f"{r['tier']} tier discount: {pct_text} of {_money(subtotal)} = {_money(r['tier_discount'])}",
+        f"Final total: {_money(r['final_total'])}",
+        f"Total savings: {_money(r.get('total_savings', r['order_total'] - r['final_total']))}",
+        f"Points remaining (unredeemed): {r['remaining_points']:,}",
+    ]
+    if "points_earned" in r:
+        lines.append(f"Points earned on this order: {r['points_earned']:,} "
+                     f"(balance after earning: {r['new_points_balance']:,})")
+    return "\n".join(lines)
+
+
+def _required_values(r: dict) -> list:
+    """The figures a correct customer answer must contain."""
+    return [
+        _money(r.get("points_value", 0)),
+        _money(r["tier_discount"]),
+        _money(r["final_total"]),
+        _money(r.get("total_savings", r["order_total"] - r["final_total"])),
+        f"{r['remaining_points']:,}",
+    ]
+
+
+def _calculator_output(event: dict) -> dict:
+    """Extract the JSON the sandbox program printed from a Code Interpreter event."""
+    result = event.get("result", event)
+    for item in result.get("content", []):
+        text = item.get("text") if isinstance(item, dict) else None
+        if text and text.strip().startswith("{"):
+            return json.loads(text)
+    structured = result.get("structuredContent", {})
+    stdout = structured.get("stdout") if isinstance(structured, dict) else None
+    if stdout:
+        return json.loads(stdout)
+    raise RuntimeError(f"No calculator JSON in Code Interpreter result: {result}")
+
 
 @tool
 def calculate_loyalty_discount(
@@ -280,7 +335,9 @@ def calculate_loyalty_discount(
         product_category: standard, device, or fresh
 
     Returns:
-        Full discount breakdown and final price
+        JSON with the calculator result (points_redeemed, tier_discount_pct,
+        final_total, remaining_points, ...) and "breakdown_text", the exact
+        lines to show the customer
     """
     # Self-contained program: every business rule lives inside the string, so
     # the sandbox needs nothing from this file. repr() makes the inputs safe
@@ -303,6 +360,7 @@ redeemable = min(loyalty_points, max_points_by_order)
 points_redeemed = (redeemable // 500) * 500
 points_value = points_redeemed / 100
 
+# The tier discount applies to the subtotal AFTER points are redeemed.
 subtotal = round(order_total - points_value, 2)
 tier_discount_pct = tier_rates.get(tier, 0.0) * 100
 tier_discount = round(subtotal * tier_rates.get(tier, 0.0), 2)
@@ -317,6 +375,7 @@ print(json.dumps({{
     "order_total": order_total,
     "points_redeemed": points_redeemed,
     "points_value": points_value,
+    "subtotal_after_points": subtotal,
     "tier_discount_pct": tier_discount_pct,
     "tier_discount": tier_discount,
     "final_total": final_total,
@@ -333,25 +392,57 @@ print(json.dumps({{
                 "executeCode",
                 {"code": code, "language": "python", "clearContext": True},
             )
+            result = None
             for event in response["stream"]:
-                return json.dumps(event["result"])
-        raise RuntimeError("Code Interpreter returned no result")
+                result = _calculator_output(event)
+                break
+        if result is None:
+            raise RuntimeError("Code Interpreter returned no result")
+        result["source"] = "AgentCore Code Interpreter"
 
     except Exception as e:
         # Fallback: tier discount only, no points redemption.
         logger.warning("Code Interpreter unavailable, using fallback: %s", e)
         rate = TIER_RATES.get(str(tier).strip().lower(), 0.0)
         tier_discount = round(order_total * rate, 2)
-        return json.dumps({
+        final_total = round(order_total - tier_discount, 2)
+        result = {
             "note": "Code Interpreter unavailable; tier discount only, no points redeemed.",
-            "tier": tier,
+            "source": "fallback",
+            "tier": str(tier).strip().capitalize(),
             "order_total": order_total,
             "points_redeemed": 0,
+            "points_value": 0.0,
+            "subtotal_after_points": order_total,
             "tier_discount_pct": rate * 100,
             "tier_discount": tier_discount,
-            "final_total": round(order_total - tier_discount, 2),
+            "final_total": final_total,
+            "total_savings": round(order_total - final_total, 2),
             "remaining_points": loyalty_points,
-        })
+        }
+
+    result["breakdown_text"] = _format_breakdown(result)
+    logger.warning("Calculator result: %s", json.dumps(result))
+    _LAST_BREAKDOWNS.append(result)
+    return json.dumps(result)
+
+
+def _validate_discount_answer(answer: str) -> str:
+    """
+    Output validation: if the agent ran the calculator but its answer does not
+    contain every calculated figure, replace the answer with the calculator's
+    exact breakdown, so the customer never sees a figure that disagrees with
+    the tool (for example a tier discount recomputed on the wrong subtotal).
+    """
+    if not _LAST_BREAKDOWNS:
+        return answer
+    result = _LAST_BREAKDOWNS[-1]
+    missing = [v for v in _required_values(result) if v not in answer]
+    if not missing:
+        return answer
+    logger.warning("Answer missing calculator values %s; replacing with exact breakdown", missing)
+    return ("Here is your exact loyalty discount breakdown, calculated in our secure "
+            f"calculator:\n{result['breakdown_text']}")
 
 
 # ── TODO 8 — Agent Entrypoint ─────────────────────────────────────────────────
@@ -371,6 +462,7 @@ async def invoke(payload, context=None):
     actor_id = payload.get("customer_id") or "anonymous"
     session_id = payload.get("session_id") or str(uuid.uuid4())
 
+    _LAST_BREAKDOWNS.clear()
     try:
         memory_hook = MemoryHook(actor_id, session_id, memory_client, MEMORY_ID)
         agent_core_browser = AgentCoreBrowser(region=REGION)
@@ -391,10 +483,9 @@ async def invoke(payload, context=None):
             )
             response = await agent.invoke_async(user_input)
 
-        for block in response.message.get("content", []):
-            if "text" in block:
-                return block["text"]
-        return str(response)
+        answer = next((block["text"] for block in response.message.get("content", [])
+                       if "text" in block), str(response))
+        return _validate_discount_answer(answer)
 
     except Exception as e:
         logger.exception("Agent invocation failed")

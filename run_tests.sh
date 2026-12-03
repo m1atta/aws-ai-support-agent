@@ -36,8 +36,18 @@ if want "$ONLY" 4; then
     '{"prompt": "Do you remember my name and communication preference?", "customer_id": "CUST-123", "session_id": "s-B"}'
 fi
 
-want "$ONLY" 5 && run test5_loyalty_discount "Test 5 - Loyalty Discount Calculation" \
-  '{"prompt": "I am a Gold member with 4250 points. Calculate my discount on a $150 standard order.", "customer_id": "CUST-123", "session_id": "t5"}'
+if want "$ONLY" 5; then
+  run test5_loyalty_discount "Test 5 - Loyalty Discount Calculation" \
+    '{"prompt": "I am a Gold member with 4250 points. Calculate my discount on a $150 standard order.", "customer_id": "CUST-123", "session_id": "t5"}'
+  echo "Fetching the raw Code Interpreter result from the deployed agent's logs..."
+  sleep 15
+  LOG_GROUP=$(aws logs describe-log-groups --log-group-name-prefix /aws/bedrock-agentcore/runtimes/customer_support_agent \
+    --query 'logGroups[0].logGroupName' --output text)
+  { echo "### Test 5 - raw calculator output (deployed runtime log: $LOG_GROUP)"; echo;
+    aws logs tail "$LOG_GROUP" --since 10m --format short | grep "Calculator result" | tail -1; } \
+    2>&1 | tee test_outputs/test5_raw_calculator_output.txt
+  echo
+fi
 
 want "$ONLY" 6 && run test6_browser "Test 6 - Browser Tool" \
   '{"prompt": "Go to https://www.udacity.com and tell me the page title.", "customer_id": "CUST-123", "session_id": "t6"}'

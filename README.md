@@ -35,7 +35,7 @@ Customer ── agentcore invoke ──> AgentCore Runtime (main.py, Strands age
 | `lambda/` | Lambda code for order tracking and refunds, plus the refund tool schema |
 | `lib/libatomic.so.1` | ARM64 library the browser tool needs at runtime (see "Challenges and fixes") |
 | `fill_config.py` | Looks up the Gateway URL, Knowledge Base ID and Memory ID and writes them into `main.py` |
-| `run_tests.sh` | Runs the six test scenarios and saves each output to `test_outputs/` |
+| `run_tests.sh` | Runs the six test scenarios and saves each output to `test_outputs/` (Test 5 also saves the raw calculator result from the runtime logs) |
 | `setup_permissions.py` | Grants the deployed agent access to the Knowledge Base, Memory and Browser |
 | `test_outputs/` | Text output of every test run |
 | `screenshots/` | Evidence screenshots |
@@ -95,6 +95,8 @@ Reads the live title of udacity.com: "Learn the Latest Tech Skills; Advance Your
 ![Runtime log](screenshots/test6_runtime_log_libatomic_error.png)
 
 The fix ships the ARM64 library in `lib/` and points `LD_LIBRARY_PATH` at it in `main.py`. The test only passed after stopping the old runtime session, which was still running the pre-fix code.
+
+**The model misreported a calculated figure.** In the first submission the calculator returned the correct $11 Gold discount, but the model's summary said "$15" (10% of $150 instead of $110). The tool now returns a ready-made `breakdown_text` that the agent must copy exactly, and `invoke()` checks the final answer: if any calculated figure is missing, the reply is replaced with the calculator's breakdown.
 
 **Version pin.** `strands-agents-tools` 0.9.0 removed the browser tool, so `pyproject.toml` pins it below 0.9.0.
 
