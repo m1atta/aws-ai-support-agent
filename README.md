@@ -74,7 +74,7 @@ A new session with the same customer ID recalls both:
 ![Test 4 session B](screenshots/test4b_session_B_recall.png)
 
 ### Test 5: Loyalty discount (Code Interpreter)
-Gold member, 4,250 points, $150 order: 4,000 points redeemed, 10% tier discount, final total $99.00, 250 points remaining.
+Gold member, 4,250 points, $150 standard order: 4,000 points = $40.00 off, 10% Gold discount on the $110.00 subtotal = $11.00, final total $99.00, total savings $51.00, 250 points unredeemed (349 after earning 99 new points). The screenshot shows the agent's answer and, below it, the raw Code Interpreter result from the runtime logs; every figure matches.
 
 ![Test 5](screenshots/test5_loyalty_discount.png)
 
